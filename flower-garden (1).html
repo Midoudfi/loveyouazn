@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Flower Garden</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="instructions">🌸 Click to grow flowers! Keep clicking for a surprise... 💕</div>
+
+    <script>
+        const flowerColors = [
+            ['#ff0000', '#ff1a1a', '#ff3333'],  // Red shades
+            ['#dc143c', '#ff0040', '#ff355e'],  // Crimson red shades
+            ['#ff69b4', '#ff1493', '#ff85c1'],  // Pink shades
+            ['#ffc0cb', '#ffb6c1', '#ff8fab'],  // Light pink shades
+            ['#ffffff', '#fffafa', '#f8f8ff'],  // White shades
+            ['#ffe4e1', '#fff0f5', '#ffffff']   // White-pink shades
+        ];
+
+        const centerColors = ['#ffd700', '#ff8c00', '#ff6b6b', '#ff1493', '#ffeb3b'];
+
+        let clickCount = 0;
+        let heartElements = [];
+        let loveMessageElement = null;
+
+        document.body.classList.add('flower-mode');
+
+        document.addEventListener('click', function(e) {
+            clickCount++;
+            
+            if (clickCount === 10) {
+                createMultipleHearts();
+            } else if (clickCount === 11) {
+                // Remove all hearts on 11th click
+                heartElements.forEach(heart => heart.remove());
+                heartElements = [];
+                createFlower(e.clientX, e.clientY);
+            } else if (clickCount === 20) {
+                showLoveMessage();
+            } else if (clickCount < 20) {
+                createFlower(e.clientX, e.clientY);
+            }
+        });
+
+        function createFlower(x, y) {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            
+            const size = 60 + Math.random() * 50; // Random size between 60-110px
+            const colorScheme = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+            const numPetals = 5 + Math.floor(Math.random() * 3); // 5-7 petals
+            const flowerType = Math.floor(Math.random() * 5); // Different flower types
+            
+            // Create stem with more natural look
+            const stem = document.createElement('div');
+            stem.className = 'stem';
+            const stemHeight = 70 + Math.random() * 50;
+            stem.style.height = stemHeight + 'px';
+            stem.style.width = '3px';
+            stem.style.bottom = '-' + stemHeight + 'px';
+            stem.style.background = 'linear-gradient(to bottom, #4a6741, #2d4a24)';
+            flower.appendChild(stem);
+            
+            // Create more natural leaves
+            const numLeaves = 2 + Math.floor(Math.random() * 2);
+            for (let i = 0; i < numLeaves; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf';
+                leaf.style.width = '25px';
+                leaf.style.height = '15px';
+                leaf.style.bottom = (-stemHeight + 15 + i * 20) + 'px';
+                leaf.style.left = (i % 2 === 0 ? '-18px' : '3px');
+                leaf.style.transform = i % 2 === 0 ? 'rotate(-35deg)' : 'rotate(35deg) scaleX(-1)';
+                leaf.style.background = 'linear-gradient(to right, #5a7a4a, #3d5a33)';
+                leaf.style.borderRadius = '0 60% 60% 0';
+                flower.appendChild(leaf);
+            }
+            
+            // Create petals based on flower type (watercolor style)
+            if (flowerType === 0) {
+                // Watercolor wild rose style (like image 2)
+                for (let i = 0; i < numPetals; i++) {
+                    const petal = document.createElement('div');
+                    petal.className = 'petal';
+                    const angle = (360 / numPetals) * i;
+                    const petalSize = size * 0.75;
+                    
+                    petal.style.width = petalSize + 'px';
+                    petal.style.height = petalSize * 0.9 + 'px';
+                    petal.style.background = `radial-gradient(ellipse at 30% 30%, ${colorScheme[2]}, ${colorScheme[1]} 40%, ${colorScheme[0]} 70%)`;
+                    petal.style.left = '50%';
+                    petal.style.top = '50%';
+                    petal.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-${size * 0.25}px)`;
+                    petal.style.borderRadius = '50% 50% 50% 50% / 60% 60% 40% 40%';
+                    petal.style.boxShadow = `inset -5px -5px 15px rgba(255, 0, 0, 0.3), 0 2px 8px rgba(0,0,0,0.2)`;
+                    petal.style.opacity = '0.9';
+                    
+                    flower.appendChild(petal);
+                }
+            } else if (flowerType === 1) {
+                // Sketchy pink blossom style (like image 1)
+                for (let i = 0; i < numPetals; i++) {
+                    const petal = document.createElement('div');
+                    petal.className = 'petal';
+                    const angle = (360 / numPetals) * i;
+                    
+                    petal.style.width = size * 0.7 + 'px';
+                    petal.style.height = size * 0.8 + 'px';
+                    petal.style.background = `linear-gradient(135deg, ${colorScheme[2]} 0%, ${colorScheme[1]} 50%, ${colorScheme[0]} 100%)`;
+                    petal.style.left = '50%';
+                    petal.style.top = '50%';
+                    petal.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-${size * 0.3}px)`;
+                    petal.style.borderRadius = '45% 55% 50% 50% / 55% 60% 40% 45%';
+                    petal.style.boxShadow = '0 3px 10px rgba(0,0,0,0.2)';
+                    petal.style.border = '1px solid rgba(255, 100, 150, 0.3)';
+                    
+                    flower.appendChild(petal);
+                }
+            } else if (flowerType === 2) {
+                // Rose bud style
+                for (let i = 0; i < 8; i++) {
+                    const petal = document.createElement('div');
+                    const angle = (360 / 8) * i;
+                    const layer = Math.floor(i / 4);
+                    
+                    petal.style.position = 'absolute';
+                    petal.style.width = size * (0.6 - layer * 0.15) + 'px';
+                    petal.style.height = size * (0.8 - layer * 0.15) + 'px';
+                    petal.style.background = `radial-gradient(ellipse at top, ${colorScheme[0]}, ${colorScheme[1]})`;
+                    petal.style.borderRadius = '50% 50% 50% 0';
+                    petal.style.left = '50%';
+                    petal.style.top = '50%';
+                    petal.style.transform = `translate(-50%, -50%) rotate(${angle + layer * 22.5}deg) translateY(-${size * (0.2 - layer * 0.08)}px) rotate(45deg)`;
+                    petal.style.opacity = 0.85 + layer * 0.1;
+                    petal.style.boxShadow = '0 2px 6px rgba(0,0,0,0.25)';
+                    
+                    flower.appendChild(petal);
+                }
+            } else if (flowerType === 3) {
+                // Cherry blossom style
+                for (let i = 0; i < 5; i++) {
+                    const petal = document.createElement('div');
+                    const angle = (360 / 5) * i;
+                    
+                    petal.style.position = 'absolute';
+                    petal.style.width = size * 0.55 + 'px';
+                    petal.style.height = size * 0.65 + 'px';
+                    petal.style.background = `linear-gradient(to bottom, ${colorScheme[2]}, ${colorScheme[1]} 60%, ${colorScheme[0]} 95%)`;
+                    petal.style.left = '50%';
+                    petal.style.top = '50%';
+                    petal.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-${size * 0.28}px)`;
+                    petal.style.borderRadius = '50% 50% 50% 50% / 60% 60% 30% 30%';
+                    petal.style.clipPath = 'polygon(50% 0%, 100% 20%, 100% 100%, 50% 95%, 0% 100%, 0% 20%)';
+                    petal.style.boxShadow = 'inset 0 -10px 15px rgba(255, 0, 80, 0.2)';
+                    
+                    flower.appendChild(petal);
+                }
+            } else {
+                // Poppy style with ruffled edges
+                for (let i = 0; i < 6; i++) {
+                    const petal = document.createElement('div');
+                    const angle = (360 / 6) * i;
+                    
+                    petal.style.position = 'absolute';
+                    petal.style.width = size * 0.8 + 'px';
+                    petal.style.height = size * 0.75 + 'px';
+                    petal.style.background = `radial-gradient(circle at 40% 40%, ${colorScheme[2]}, ${colorScheme[1]} 45%, ${colorScheme[0]} 75%)`;
+                    petal.style.left = '50%';
+                    petal.style.top = '50%';
+                    petal.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-${size * 0.22}px)`;
+                    petal.style.borderRadius = '50% 50% 50% 50%';
+                    petal.style.boxShadow = 'inset -8px -8px 20px rgba(200, 0, 50, 0.4)';
+                    petal.style.opacity = '0.95';
+                    
+                    flower.appendChild(petal);
+                }
+            }
+            
+            // Create detailed center with stamens
+            const center = document.createElement('div');
+            center.className = 'center';
+            const centerSize = size * 0.25;
+            center.style.width = centerSize + 'px';
+            center.style.height = centerSize + 'px';
+            
+            // Choose center style
+            if (Math.random() > 0.5) {
+                // Dotted stamen center
+                center.style.background = `radial-gradient(circle, #fff 0%, #ffe6e6 30%, ${centerColors[Math.floor(Math.random() * centerColors.length)]} 60%)`;
+                center.style.boxShadow = 'inset 0 2px 8px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.4)';
+                
+                // Add small dots for stamens
+                for (let i = 0; i < 8; i++) {
+                    const dot = document.createElement('div');
+                    const dotAngle = (360 / 8) * i;
+                    dot.style.position = 'absolute';
+                    dot.style.width = '3px';
+                    dot.style.height = '3px';
+                    dot.style.background = '#3d1a1a';
+                    dot.style.borderRadius = '50%';
+                    dot.style.left = '50%';
+                    dot.style.top = '50%';
+                    dot.style.transform = `translate(-50%, -50%) rotate(${dotAngle}deg) translateY(-${centerSize * 0.35}px)`;
+                    center.appendChild(dot);
+                }
+            } else {
+                // Solid warm center
+                center.style.background = `radial-gradient(circle, #fff8dc 0%, #ffd700 40%, ${centerColors[Math.floor(Math.random() * centerColors.length)]} 100%)`;
+                center.style.boxShadow = 'inset 0 3px 10px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.2)';
+            }
+            
+            flower.appendChild(center);
+            
+            // Position the flower
+            flower.style.left = x + 'px';
+            flower.style.top = y + 'px';
+            flower.style.width = size + 'px';
+            flower.style.height = size + 'px';
+            
+            document.body.appendChild(flower);
+            
+            // Add slight random rotation for variety
+            setTimeout(() => {
+                flower.style.transform = `rotate(${-8 + Math.random() * 16}deg)`;
+                flower.style.transition = 'transform 0.4s ease-out';
+            }, 100);
+        }
+
+        // Create a few flowers on load as examples
+        setTimeout(() => {
+            createFlower(window.innerWidth * 0.3, window.innerHeight * 0.6);
+        }, 500);
+        
+        setTimeout(() => {
+            createFlower(window.innerWidth * 0.7, window.innerHeight * 0.5);
+        }, 800);
+        
+        setTimeout(() => {
+            createFlower(window.innerWidth * 0.5, window.innerHeight * 0.7);
+        }, 1100);
+
+        function createMultipleHearts() {
+            // Create 10 hearts in different positions across the screen
+            const positions = [
+                { top: '15%', left: '20%' },
+                { top: '25%', left: '50%' },
+                { top: '15%', left: '80%' },
+                { top: '45%', left: '10%' },
+                { top: '50%', left: '50%' },
+                { top: '45%', left: '90%' },
+                { top: '75%', left: '25%' },
+                { top: '80%', left: '60%' },
+                { top: '75%', left: '85%' },
+                { top: '60%', left: '35%' }
+            ];
+            
+            positions.forEach((pos, index) => {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'big-heart';
+                    heart.style.top = pos.top;
+                    heart.style.left = pos.left;
+                    document.body.appendChild(heart);
+                    heartElements.push(heart);
+                }, index * 80); // Stagger the appearance slightly
+            });
+        }
+
+        function showLoveMessage() {
+            const playerName = sessionStorage.getItem('playerName') || 'Friend';
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'final-message-container';
+            messageContainer.id = 'messageContainer';
+            
+            // Create message text
+            const messageText = document.createElement('div');
+            messageText.className = 'final-message-text';
+            messageText.textContent = `💕 I LOVE YOU 💕`;
+            messageText.style.marginBottom = '20px';
+            messageContainer.appendChild(messageText);
+            
+            // Create name display
+            const nameDisplay = document.createElement('div');
+            nameDisplay.style.fontSize = '40px';
+            nameDisplay.style.color = '#ffb6c1';
+            nameDisplay.style.textShadow = '0 0 20px #ff69b4';
+            nameDisplay.textContent = `- ${playerName} -`;
+            messageContainer.appendChild(nameDisplay);
+            
+            // Create retry button
+            const retryBtn = document.createElement('button');
+            retryBtn.className = 'btn-start';
+            retryBtn.textContent = '🔄 Play Again';
+            retryBtn.style.marginTop = '20px';
+            retryBtn.style.padding = '15px 30px';
+            retryBtn.style.fontSize = '18px';
+            retryBtn.onclick = function() {
+                sessionStorage.removeItem('playerName');
+                window.location.href = 'index.html';
+            };
+            messageContainer.appendChild(retryBtn);
+            
+            document.body.appendChild(messageContainer);
+            loveMessageElement = messageContainer;
+        }
+    </script>
+</body>
+</html>

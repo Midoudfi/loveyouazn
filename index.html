@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Game - Start Here</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">💕 Love Game 💕</h1>
+        <p class="game-subtitle">Can you figure out what I really want to say?</p>
+        
+        <div style="width: 100%; max-width: 400px; margin: 20px 0;">
+            <input 
+                type="text" 
+                id="nameInput" 
+                placeholder="Enter your name..." 
+                class="name-input"
+                autocomplete="off"
+            >
+        </div>
+
+        <p class="hint-text">💡 Hint: Try to say "No"... if you can!</p>
+        
+        <div class="button-container">
+            <button class="btn-start" id="yesBtn">YES!</button>
+            <button class="btn-quit" id="noBtn">NO</button>
+        </div>
+
+        <p class="hint-text" style="margin-top: 50px; font-size: 12px;">
+            🎮 This game has a twist... play to find out! 😏
+        </p>
+    </div>
+
+    <div id="trollModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h2 id="modalTitle">Oh no!</h2>
+            <p id="modalMessage">Did you really think it was that easy?</p>
+            <div class="modal-buttons">
+                <button class="btn-start" onclick="closeTrollModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const trollModal = document.getElementById('trollModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+
+        let clickCount = 0;
+        const trollMessages = [
+            { title: '😂 Nice Try!', message: 'Did you think I\'d let you leave that easily?' },
+            { title: '🎭 Gotcha!', message: 'You can\'t escape the game of love that easily!' },
+            { title: '💔 Denied!', message: 'The answer is always YES when it comes to me!' },
+            { title: '🚫 ERROR 404', message: 'The "NO" button has left the chat!' },
+            { title: '❌ Nope!', message: 'Better luck next time... just kidding, there\'s no escape!' }
+        ];
+
+        // YES button - takes you to the flower garden
+        yesBtn.addEventListener('click', function() {
+            const nameInput = document.getElementById('nameInput');
+            const playerName = nameInput.value.trim() || 'Friend';
+            sessionStorage.setItem('playerName', playerName);
+            window.location.href = 'flower-garden (1).html';
+        });
+
+        // NO button - troll the user
+        noBtn.addEventListener('click', function(e) {
+            clickCount++;
+            
+            if (clickCount === 1) {
+                // Move the button
+                noBtn.style.position = 'absolute';
+                noBtn.style.transition = 'all 0.3s ease';
+                randomizeButtonPosition();
+                showTrollMessage();
+            } else if (clickCount === 2) {
+                randomizeButtonPosition();
+                showTrollMessage();
+            } else if (clickCount === 3) {
+                randomizeButtonPosition();
+                showTrollMessage();
+            } else if (clickCount === 4) {
+                randomizeButtonPosition();
+                showTrollMessage();
+            } else if (clickCount === 5) {
+                randomizeButtonPosition();
+                showTrollMessage();
+            } else if (clickCount >= 6) {
+                // Give up and give them a hint
+                noBtn.style.display = 'none';
+                showFinalHint();
+            }
+        });
+
+        function randomizeButtonPosition() {
+            const randomX = Math.random() * (window.innerWidth - 100);
+            const randomY = Math.random() * (window.innerHeight - 100);
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function showTrollMessage() {
+            const message = trollMessages[Math.floor(Math.random() * trollMessages.length)];
+            modalTitle.textContent = message.title;
+            modalMessage.textContent = message.message;
+            trollModal.style.display = 'flex';
+            setTimeout(() => {
+                trollModal.style.display = 'none';
+            }, 2000);
+        }
+
+        function showFinalHint() {
+            modalTitle.textContent = '💡 Final Hint';
+            modalMessage.innerHTML = 'You know what I want to say...<br><br>Maybe try saying YES? 💕';
+            trollModal.style.display = 'flex';
+        }
+
+        function closeTrollModal() {
+            trollModal.style.display = 'none';
+        }
+
+        // Click outside modal to close
+        trollModal.addEventListener('click', function(e) {
+            if (e.target === trollModal) {
+                closeTrollModal();
+            }
+        });
+    </script>
+</body>
+</html>
